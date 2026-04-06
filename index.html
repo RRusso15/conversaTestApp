@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Machine Test</title>
+    <style>
+        :root {
+            --bg: #eef4ff;
+            --paper: rgba(255, 255, 255, 0.8);
+            --ink: #172554;
+            --muted: #475569;
+            --line: rgba(31, 41, 55, 0.12);
+            --accent: #2563eb;
+            --accent-deep: #1d4ed8;
+            --warm: #38bdf8;
+            --shadow: 0 24px 60px rgba(25, 42, 70, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI Variable", "Aptos", "Trebuchet MS", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(37, 99, 235, 0.18), transparent 32%),
+                radial-gradient(circle at 85% 12%, rgba(56, 189, 248, 0.18), transparent 22%),
+                linear-gradient(135deg, #f6f9ff 0%, #edf4ff 55%, #e8f1ff 100%);
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .page-shell {
+            width: min(1140px, calc(100% - 2rem));
+            margin: 0 auto;
+            padding: 1.25rem 0 2.5rem;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.9rem 1.1rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.55);
+            backdrop-filter: blur(14px);
+            box-shadow: 0 10px 30px rgba(31, 41, 55, 0.06);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .brand-mark {
+            width: 2.5rem;
+            height: 2.5rem;
+            display: grid;
+            place-items: center;
+            border-radius: 16px;
+            color: #fff;
+            background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+            box-shadow: 0 12px 24px rgba(37, 99, 235, 0.24);
+        }
+
+        .topbar nav {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .topbar nav a {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 1.5rem;
+            align-items: stretch;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-panel,
+        .info-panel,
+        .feature-card {
+            border: 1px solid var(--line);
+            border-radius: 30px;
+            background: var(--paper);
+            backdrop-filter: blur(12px);
+            box-shadow: var(--shadow);
+        }
+
+        .hero-panel {
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-panel::after {
+            content: "";
+            position: absolute;
+            inset: auto -10% -18% auto;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.22), transparent 65%);
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 999px;
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--accent-deep);
+            font-size: 0.88rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        h1,
+        h2,
+        h3,
+        p {
+            margin-top: 0;
+        }
+
+        h1 {
+            margin: 1.15rem 0 1rem;
+            font-size: clamp(2.8rem, 7vw, 5rem);
+            line-height: 0.95;
+            max-width: 9ch;
+            letter-spacing: -0.05em;
+        }
+
+        .hero-copy {
+            max-width: 58ch;
+            font-size: 1.08rem;
+            line-height: 1.7;
+            color: var(--muted);
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 0.9rem;
+            flex-wrap: wrap;
+            margin: 1.8rem 0 2.2rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.9rem 1.3rem;
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            color: #fff;
+            background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+            box-shadow: 0 16px 30px rgba(37, 99, 235, 0.22);
+        }
+
+        .btn-secondary {
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.72);
+            color: var(--ink);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.9rem;
+        }
+
+        .stat {
+            padding: 1rem;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.62);
+            border: 1px solid rgba(31, 41, 55, 0.08);
+        }
+
+        .stat strong {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-size: 1.4rem;
+        }
+
+        .stat span {
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .info-panel {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .chat-preview {
+            flex: 1;
+            min-height: 100%;
+            padding: 1.25rem;
+            border-radius: 24px;
+            background: linear-gradient(180deg, #1e3a8a 0%, #2563eb 100%);
+            color: #ecfeff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chat-preview::before {
+            content: "";
+            position: absolute;
+            inset: auto -30px -30px auto;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: rgba(245, 158, 11, 0.2);
+            filter: blur(4px);
+        }
+
+        .preview-badge {
+            display: inline-block;
+            padding: 0.35rem 0.65rem;
+            border-radius: 999px;
+            background: rgba(236, 254, 255, 0.12);
+            color: #bfdbfe;
+            font-size: 0.78rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .chat-bubble {
+            max-width: 90%;
+            padding: 0.95rem 1rem;
+            margin-top: 1rem;
+            border-radius: 18px;
+            line-height: 1.5;
+        }
+
+        .chat-bubble.user {
+            margin-left: auto;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .chat-bubble.bot {
+            background: rgba(191, 219, 254, 0.16);
+            border: 1px solid rgba(191, 219, 254, 0.16);
+        }
+
+        .chat-note {
+            color: rgba(236, 254, 255, 0.78);
+            font-size: 0.94rem;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-card {
+            padding: 1.5rem;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 0.55rem;
+            font-size: 1.1rem;
+        }
+
+        .feature-card p {
+            margin-bottom: 0;
+            color: var(--muted);
+            line-height: 1.65;
+        }
+
+        .section-banner {
+            padding: 1.8rem;
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(239, 246, 255, 0.92));
+            box-shadow: var(--shadow);
+        }
+
+        .section-banner h2 {
+            margin-bottom: 0.6rem;
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            letter-spacing: -0.04em;
+        }
+
+        .section-banner p {
+            margin-bottom: 0;
+            max-width: 64ch;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        footer {
+            padding: 1.5rem 0 0.4rem;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        @media (max-width: 900px) {
+            .hero,
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-panel {
+                padding: 2rem;
+            }
+
+            h1 {
+                max-width: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .page-shell {
+                width: min(100% - 1rem, 1140px);
+                padding-top: 0.5rem;
+            }
+
+            .topbar {
+                border-radius: 18px;
+                padding: 0.9rem;
+            }
+
+            .topbar,
+            .hero-actions,
+            .topbar nav {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-panel,
+            .info-panel,
+            .feature-card,
+            .section-banner {
+                border-radius: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark">C</div>
+                <span>The Machine Test</span>
+            </div>
+            <nav>
+                <a href="#demo">Demo</a>
+                <a href="#features">Highlights</a>
+                <a href="#about">About</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero" id="demo">
+                <article class="hero-panel">
+                    <span class="eyebrow">Live chatbot showcase</span>
+                    <h1>Meet The Machine in action.</h1>
+                    <p class="hero-copy">
+                        The Machine Test is a playful demo site built to spotlight the embedded chatbot and its topic,
+                        <strong>What is AI?</strong> Use the launcher to open The Machine and try simple questions
+                        about artificial intelligence during your walkthrough.
+                    </p>
+
+                    <div class="hero-actions">
+                        <a href="#about" class="btn btn-primary">Explore the demo</a>
+                        <a href="#features" class="btn btn-secondary">View highlights</a>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat">
+                            <strong>AI 101</strong>
+                            <span>The Machine explains artificial intelligence clearly</span>
+                        </div>
+                        <div class="stat">
+                            <strong>1-click</strong>
+                            <span>Launch the chatbot directly from this page</span>
+                        </div>
+                        <div class="stat">
+                            <strong>Scripted</strong>
+                            <span>Embedded with the existing widget loader</span>
+                        </div>
+                    </div>
+                </article>
+
+                <aside class="info-panel">
+                    <div class="chat-preview">
+                        <span class="preview-badge">The Machine preview</span>
+                        <div class="chat-bubble user">What is AI in simple terms?</div>
+                        <div class="chat-bubble bot">
+                            AI is technology that helps computers do tasks that usually need human thinking,
+                            like understanding language, spotting patterns, and making useful predictions.
+                        </div>
+                        <p class="chat-note">
+                            Tip: the floating launcher uses a blue theme, so this page now mirrors that same tone
+                            to make The Machine feel like part of the experience.
+                        </p>
+                    </div>
+                </aside>
+            </section>
+
+            <section class="features" id="features">
+                <article class="feature-card">
+                    <h3>Clean first impression</h3>
+                    <p>
+                        A softer visual style, glass panels, and clearer spacing make the page feel more intentional
+                        for presentations and quick stakeholder demos.
+                    </p>
+                </article>
+                <article class="feature-card">
+                    <h3>Focus on the chatbot</h3>
+                    <p>
+                        The layout now frames The Machine as the main event and makes it clear that the demo bot is
+                        there to answer questions about what AI is.
+                    </p>
+                </article>
+                <article class="feature-card">
+                    <h3>Blended visual theme</h3>
+                    <p>
+                        The page colors now lean into the widget's blue accent so the floating bot launcher feels like
+                        part of the design instead of a separate add-on.
+                    </p>
+                </article>
+            </section>
+
+            <section class="section-banner" id="about">
+                <h2>A simple page built to make The Machine memorable in a live demo.</h2>
+                <p>
+                    The chatbot script remains in place at the bottom of the page, so your existing embed behavior is
+                    preserved. What changed here is the presentation: stronger hierarchy, blue accents that match the
+                    widget theme, and branding that gives your chatbot demo a cooler identity during the presentation.
+                </p>
+            </section>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 The Machine Test. Demo experience for embedded chatbot previews.</p>
+        </footer>
+    </div>
+
+    <script>
+      window.ConversaStudioWidgetConfig = {
+        deploymentKey: "1f10f5dd67df4fd9a1a3df177247a5e8",
+        launcherLabel: "Chat with AI Node Test",
+        themeColor: "#2563EB"
+      };
+    </script>
+    <script src="https://conversa-studio.vercel.app/widget/loader" defer></script>
+</body>
+</html>
